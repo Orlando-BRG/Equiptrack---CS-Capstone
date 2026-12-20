@@ -1,0 +1,18 @@
+{% if items %}
+<table class="table table-sm table-striped bg-white">
+  <thead><tr><th>Item</th><th>Store</th><th>Project</th><th>Required date</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td>{{ item }}</td>
+      <td>{{ item.location.store_name }}</td>
+      <td><a href="{% url 'project_detail' item.location.project.pk %}">{{ item.location.project }}</a></td>
+      <td>{{ item.required_delivery_date }}</td>
+      <td>{{ item.get_status_display }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted">Nothing here. Good news.</p>
+{% endif %}

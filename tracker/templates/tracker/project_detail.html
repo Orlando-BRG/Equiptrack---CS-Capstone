@@ -1,0 +1,94 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h1 class="h3">{{ project.name }}</h1>
+<p class="text-muted">{{ project.client }} &middot; started {{ project.start_date }}</p>
+
+{% if perms.tracker.add_location %}
+  <a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'location_create' project.pk %}">Add location</a>
+{% endif %}
+
+{% for location in locations %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between">
+    <strong>{{ location.store_name }}</strong>
+    <span>Opens {{ location.opening_date }}
+    {% if perms.tracker.add_equipmentitem %}
+      &middot; <a href="{% url 'item_create' location.pk %}">Add item</a>
+    {% endif %}</span>
+  </div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Item</th><th>Qty</th><th>Required date</th><th>Risk</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for item in location.items.all %}
+      <tr>
+        <td>{{ item }}<br><small class="text-muted">{{ item.description }}</small></td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.required_delivery_date }}</td>
+        <td>
+          {% with level=item.risk_level %}
+            {% if level == "late" %}<span class="badge text-bg-danger">Late</span>
+            {% elif level == "at_risk" %}<span class="badge text-bg-warning">At risk</span>
+            {% else %}<span class="badge text-bg-success">OK</span>{% endif %}
+          {% endwith %}
+        </td>
+        <td>
+          {% if perms.tracker.change_equipmentitem %}
+          <form method="post" action="{% url 'item_status_update' item.pk %}" class="d-flex gap-1">
+            {% csrf_token %}
+            <select name="status" class="form-select form-select-sm">
+              {% for value, label in statuses %}
+                <option value="{{ value }}" {% if value == item.status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-primary">Save</button>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'item_edit' item.pk %}">Edit</a>
+          </form>
+          {% else %}
+            {{ item.get_status_display }}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted">No items yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% empty %}
+<p class="text-muted">No locations yet.</p>
+{% endfor %}
+
+<h2 class="h5 mt-4">Status history</h2>
+{% if history %}
+<table class="table table-sm bg-white">
+  <thead><tr><th>When</th><th>Item</th><th>Store</th><th>Change</th><th>By</th></tr></thead>
+  <tbody>
+  {% for change in history %}
+    <tr>
+      <td>{{ change.changed_at|date:"M j, Y g:i A" }}</td>
+      <td>{{ change.item }}</td>
+      <td>{{ change.item.location.store_name }}</td>
+      <td>{{ change.old_status|capfirst }} &rarr; <strong>{{ change.new_status|capfirst }}</strong></td>
+      <td>{{ change.changed_by|default:"-" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted">No status changes yet.</p>
+{% endif %}
+
+<h2 class="h5 mt-4">Notes</h2>
+{% if perms.tracker.add_note %}
+<form method="post" action="{% url 'note_create' project.pk %}" class="mb-3">
+  {% csrf_token %}
+  {{ note_form.text }}
+  <button class="btn btn-sm btn-primary mt-2">Add note</button>
+</form>
+{% endif %}
+{% for note in project.notes.all %}
+  <div class="border-start ps-2 mb-2"><small class="text-muted">{{ note.author }} &middot; {{ note.created_at|date:"M j, Y" }}</small><br>{{ note.text }}</div>
+{% empty %}
+  <p class="text-muted">No notes yet.</p>
+{% endfor %}
+{% endblock %}

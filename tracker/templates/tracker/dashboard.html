@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Dashboard</h1>
+<div class="row mb-4">
+  <div class="col-md-6"><div class="card text-bg-danger"><div class="card-body">
+    <div class="display-6">{{ late|length }}</div>Late items (past the required date, not shipped)</div></div></div>
+  <div class="col-md-6"><div class="card text-bg-warning"><div class="card-body">
+    <div class="display-6">{{ at_risk|length }}</div>At-risk items (not shipped, due in 14 days or less)</div></div></div>
+</div>
+<h2 class="h5">Late</h2>
+{% include "tracker/_item_table.html" with items=late %}
+<h2 class="h5 mt-4">At risk</h2>
+{% include "tracker/_item_table.html" with items=at_risk %}
+{% endblock %}

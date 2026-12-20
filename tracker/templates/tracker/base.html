@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EquipTrack{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'dashboard' %}">EquipTrack</a>
+    {% if user.is_authenticated %}
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+      {% if perms.tracker.view_project %}<li class="nav-item"><a class="nav-link" href="{% url 'project_list' %}">Projects</a></li>{% endif %}
+      {% if perms.tracker.view_margin_report %}<li class="nav-item"><a class="nav-link" href="{% url 'margin_report' %}">Margin report</a></li>{% endif %}
+    </ul>
+    <span class="navbar-text me-3">{{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button class="btn btn-outline-light btn-sm">Log out</button>
+    </form>
+    {% endif %}
+  </div>
+</nav>
+<main class="container">
+  {% for message in messages %}
+    <div class="alert alert-success">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

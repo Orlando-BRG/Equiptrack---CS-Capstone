@@ -1,0 +1,12 @@
+{% extends "tracker/base.html" %}
+{% block title %}Access denied - EquipTrack{% endblock %}
+{% block content %}
+<div class="card border-danger">
+  <div class="card-body">
+    <h1 class="h4 text-danger">403 - Access denied</h1>
+    <p class="mb-2">Your role{% if user.is_authenticated %} ({{ user.groups.first.name|default:"no role" }}){% endif %} does not have permission to open this page or do this action.</p>
+    <p class="mb-0">The server checks permissions on every request, so hiding a button is not the only protection.</p>
+    <a class="btn btn-outline-secondary btn-sm mt-3" href="{% url 'dashboard' %}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Margin report</h1>
+<table class="table bg-white">
+  <thead><tr><th>Project</th><th class="text-end">Total sell</th><th class="text-end">Total cost</th>
+    <th class="text-end">Quoted margin</th><th class="text-end">Actual margin</th><th class="text-end">Difference</th></tr></thead>
+  <tbody>
+  {% for p in projects %}
+    {% with diff=p.margin_difference %}
+    <tr>
+      <td>{{ p }}</td>
+      <td class="text-end">${{ p.total_sell|floatformat:"2g" }}</td>
+      <td class="text-end">${{ p.total_cost|floatformat:"2g" }}</td>
+      <td class="text-end">{{ p.quoted_margin_percent }}%</td>
+      <td class="text-end">{{ p.actual_margin_percent }}%</td>
+      <td class="text-end {% if diff < 0 %}text-danger fw-bold{% else %}text-success{% endif %}">{{ diff }} pts</td>
+    </tr>
+    {% endwith %}
+  {% empty %}
+    <tr><td colspan="6" class="text-muted">No projects yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
