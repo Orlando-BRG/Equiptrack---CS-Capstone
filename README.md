@@ -1,6 +1,6 @@
 # EquipTrack
 
-EquipTrack is a web application for tracking commercial kitchen equipment projects for multi-location restaurant chains. A project manager can see every piece of equipment for every new store, update its status, spot late and at-risk items before a store opening is affected, and compare the quoted margin with the actual margin.
+EquipTrack 2.0 is a web application for tracking commercial kitchen equipment projects for multi-location restaurant chains. A project manager can see every piece of equipment for every new store, update its status, spot late and at-risk items before a store opening is affected, and compare the quoted margin with the actual margin.
 
 The idea comes from my work as a Project Manager in commercial kitchen equipment, where this information usually lives in spreadsheets and email threads.
 
